@@ -4,19 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "c628cdae72b7b5b8",
+        "id": "292333976e88ad4e",
         "type": "tabs",
         "children": [
           {
-            "id": "aecc2d3875b96d01",
+            "id": "d73ab9b9b7527ac1",
             "type": "leaf",
             "state": {
-              "type": "release-notes",
+              "type": "markdown",
               "state": {
-                "currentVersion": "1.15.1"
+                "file": "90-待整理与临时笔记/DSH插件推荐-第1期-20261212.md",
+                "mode": "source",
+                "source": false
               },
-              "icon": "lucide-book-up",
-              "title": "版本说明 1.15.1"
+              "icon": "lucide-file",
+              "title": "DSH插件推荐-第1期-20261212"
             }
           }
         ]
@@ -38,7 +40,7 @@
             "state": {
               "type": "file-explorer",
               "state": {
-                "sortOrder": "alphabetical",
+                "sortOrder": "byCreatedTime",
                 "autoReveal": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -217,8 +219,9 @@
       "periodic-notes:Open this week": false
     }
   },
-  "active": "aecc2d3875b96d01",
+  "active": "d73ab9b9b7527ac1",
   "lastOpenFiles": [
+    "00-索引与导航/最近更新.md",
     "90-待整理与临时笔记/知识库支持库补全规划.md",
     "90-待整理与临时笔记/Obsidian开发者工作台插件-开源调研分析报告.md",
     "wiki-system/sources/curated-databases/blog_csdn_net_snowfox326043_article_details_7463271_d68bdd42.md",
@@ -244,7 +247,6 @@
     "wiki-system/wiki/concepts/2025-annual-tasks.md",
     "wiki-system/wiki/entities/project-fullstack-admin.md",
     "wiki-system/raw/README.md",
-    "wiki-system/raw/browser-bookmarks-favorites_2026_10_5.md",
     "90-待整理与临时笔记/白板/测试白板创建后归档到指定目录.canvas",
     "99-附件/favorites_2026_10_5.html",
     "未命名",
