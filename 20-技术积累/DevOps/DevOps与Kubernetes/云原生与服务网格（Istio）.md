@@ -30,7 +30,6 @@ source:
 - **1.30 将于 2026-12-16 EOL**：Istio 遵循「N+2」支持规则，1.32 发布约 6 周后终止对 1.30 的支持，升级前需尽快规划迁移。来源：[Istio 1.30 EOL](https://istio.io/latest/news/support/announcing-1.30-eol/)。
 - **Ambient 模式自 Istio 1.24（2024-11）起 GA**：ztunnel、waypoint 与相关 API 均已 Stable，官方正推进 sidecar → ambient 的数据面迁移。来源：[CNCF：Ambient 模式 GA](https://www.cncf.io/blog/2024/11/07/fast-secure-and-simple-istios-ambient-mode-reaches-general-availability-in-v1-24/) · [Istio Roadmap 2025-2026](https://preliminary.istio.io/latest/blog/2025/roadmap/)。
 - **Gateway API 与 Telemetry API 在 Istio 1.22 晋升 Stable**，服务网格整体向「标准 API + 无 sidecar」方向演进。
-- **Istio 1.28 引入 InferencePool v1**（Gateway API Inference Extension），面向生成式 AI 推理流量管理，是服务网格切入 AI 负载的标志性能力。来源：[Announcing Istio 1.28](https://istio.io/latest/news/releases/1.28.x/announcing-1.28/)。
 - 云原生生态持续向 DRA/GPU 调度、原生可观测性、WASM 插件与 Gateway API 演进；Kubernetes 主线为 v1.37（2026-08-26 发布），Istio 与 K8s 版本存在兼容矩阵，升级前应核对对应关系（以官方仓库为准）。
 
 ## 二、基础概念
@@ -263,7 +262,6 @@ istioctl uninstall
 6. [Istio Releases（版本与发布说明）](https://istio.io/latest/news/releases/)
 7. [Istio 1.30 EOL 公告](https://istio.io/latest/news/support/announcing-1.30-eol/)
 8. [CNCF：Ambient 模式在 v1.24 达到 GA](https://www.cncf.io/blog/2024/11/07/fast-secure-and-simple-istios-ambient-mode-reaches-general-availability-in-v1-24/)
-9. [Announcing Istio 1.28（InferencePool v1）](https://istio.io/latest/news/releases/1.28.x/announcing-1.28/)
 
 ## 八、关联笔记
 

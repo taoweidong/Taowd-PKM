@@ -1,5 +1,6 @@
 {
   "enabledCssSnippets": [
     "custom-code-bg"
-  ]
+  ],
+  "showRibbon": true
 }

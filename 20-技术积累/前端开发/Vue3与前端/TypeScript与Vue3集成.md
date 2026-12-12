@@ -97,17 +97,17 @@ defineExpose({ internal })
 </script>
 ```
 
-**6. 泛型组件。** Vue 3.3 起支持泛型 SFC，用 `<script setup lang="ts" generic="T extends ...">` 配合 `defineProps`，实现类型安全的可复用组件。
+**6. 泛型组件。** Vue 的单文件组件（SFC）支持泛型，用 `<script setup lang="ts" generic="T extends ...">` 配合 `defineProps`，实现类型安全的可复用组件。
 
 **7. TS 7 对机制的影响。** TS 7 不再暴露 JS 编译器 API，依赖 `ts.*` 的语言工具与解析类插件需重新适配。Vue / Volar 生态在 TS 7 下需**实际验证**；若工具链暂不兼容，可退回 **5.x 线（5.9.3）**，或使用桥接包 **`@typescript/typescript6`** 保留 JS API 兼容，等待 TS 7.1 的新 API 落地。
 
 ## 四、实践步骤（含代码/命令示例）
 
-**1. 环境核对。** 先确认 Node 版本满足 Vue 官方要求：
+**1. 环境核对。** 先确认 Node 版本满足 Vite 8 的要求：
 
 ```bash
 node -v
-# Vue 官方快速上手要求 ^22.18.0 || >=24.12.0
+# 需 Node.js 20.19+ / 22.12+（Vite 8 要求）
 ```
 
 **2. 创建 TS 项目。** 用官方 `create-vue` 脚手架，交互式选择 TypeScript：

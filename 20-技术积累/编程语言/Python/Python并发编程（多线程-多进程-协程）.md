@@ -181,7 +181,7 @@ python -m venv .venv
 
 ## 五、最佳实践与常见坑
 
-- **按负载选型，不要为「并发」而并发**：CPU 密集任务用多线程会因 GIL 而无效甚至更慢；I/O 密集任务用多进程则徒增进程与 ICPC 开销。
+- **按负载选型，不要为「并发」而并发**：CPU 密集任务用多线程会因 GIL 而无效甚至更慢；I/O 密集任务用多进程则徒增进程与 IPC 开销。
 - **协程中不要阻塞**：在协程内调用 `time.sleep()`、同步 `requests`、同步数据库驱动会卡住整个事件循环。改用 `asyncio.sleep`、`httpx.AsyncClient`、异步驱动；确需阻塞调用时，用 `asyncio.to_thread()` 或 `run_in_executor` 交给线程池。
 - **线程共享状态必须加锁**：读写共享变量、缓存、连接池都要用 `Lock`/`RLock` 或线程安全容器保护；`ThreadLocal` 可避免部分竞态，但不要跨线程依赖。
 - **进程池与启动方式**：3.14 起 Unix（非 macOS）默认 `forkserver`，依赖 `fork` 隐式共享状态的代码需回归验证；被调度函数须可导入，入口加 `if __name__ == "__main__":` 保护。

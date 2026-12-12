@@ -177,7 +177,7 @@ kubectl patch pod <pod-name> --type=merge -p '{"spec":{"containers":[{"name":"we
 - **资源必须显式声明 `requests`**。只写 `limits` 会导致调度器无法预估、容易产生 Pending；QoS 等级会直接影响被驱逐时的优先级。
 - **优雅终止**：给长连接应用配置 `preStop` + `terminationGracePeriodSeconds`，否则滚动更新会丢请求。
 - **StatefulSet 不要随意改 `spec.serviceName` 与 PVC 模板**，变更往往触发整体重建，需要规划好迁移。
-- **版本迁移提示**：cgroup v1 在 v1.35 被弃用，节点须为 cgroup v2；containerd 1.X 自 v1.35 起不再受支持，需迁移到 containerd 2.0+。升级前先清理这些弃用项，避免被动回滚。
+- **版本迁移提示**：cgroup v1 在 v1.35 被弃用，节点须为 cgroup v2；升级前先清理这些弃用项，避免被动回滚。
 
 > [!warning] 易混淆点
 > Pod 不是「进程」，删除 Pod 后由控制器重建，IP 与节点都可能变化；需要稳定访问必须依赖 Service（或 StatefulSet 的稳定网络标识），不要直接依赖 Pod IP。

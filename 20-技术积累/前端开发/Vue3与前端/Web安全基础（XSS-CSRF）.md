@@ -301,7 +301,7 @@ async function transfer() {
 - [MDN · CSP 实战实现指南](https://developer.mozilla.org/en-US/docs/Web/Security/Practical_implementation_guides/CSP)
 - [OWASP · 跨站脚本（XSS）防护备忘录](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
 - [OWASP · CSRF 防护备忘录](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
-- [Vue3 与前端总览（本库）](https://github.com/vuejs/core/blob/main/CHANGELOG.md) 见 [[Vue3与前端-从入门到精通]] 中的版本与 TrustedHTML 说明
+- [vuejs/core CHANGELOG（TrustedHTML 版本依据）](https://github.com/vuejs/core/blob/main/CHANGELOG.md)，版本与 TrustedHTML 说明见 [[Vue3与前端-从入门到精通]]
 
 ## 八、关联笔记
 

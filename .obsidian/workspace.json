@@ -11,10 +11,12 @@
             "id": "aecc2d3875b96d01",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
-              "icon": "lucide-file",
-              "title": "新标签页"
+              "type": "release-notes",
+              "state": {
+                "currentVersion": "1.15.1"
+              },
+              "icon": "lucide-book-up",
+              "title": "版本说明 1.15.1"
             }
           }
         ]
@@ -215,7 +217,7 @@
       "periodic-notes:Open this week": false
     }
   },
-  "active": "3af1964ff7e62804",
+  "active": "aecc2d3875b96d01",
   "lastOpenFiles": [
     "90-待整理与临时笔记/知识库支持库补全规划.md",
     "90-待整理与临时笔记/Obsidian开发者工作台插件-开源调研分析报告.md",

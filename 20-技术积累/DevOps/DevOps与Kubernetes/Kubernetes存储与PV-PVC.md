@@ -28,9 +28,9 @@ source:
 存储子系统近期变化集中在动态供给、快照/数据保护、存储版本迁移三条线，均来自官方发布说明：
 
 - **Kubernetes 主线为 v1.37（Garhwal，2026-08-26 发布，补丁 1.37.2）**。项目维护最近 **3 个次版本分支**（**1.37 / 1.36 / 1.35**），支持期约 14 个月；**1.34 已于 2026-10-27 EOL**，1.33 已于 2026-06-28 EOL。来源：[kubernetes.io/releases/patch-releases](https://kubernetes.io/releases/patch-releases/)
-- **v1.37 存储相关**：**存储版本迁移 `storagemigration.k8s.io/v1`（KEP-4192）转 Stable**，用于不同版本间迁移存储运行时状态，降低升级风险。来源：[Kubernetes v1.37 发布说明](https://github.com/kubernetes/website/blob/main/content/en/blog/_posts/2026/kubernetes-v1-37-release/index.md)
-- **v1.36 存储相关**：**VolumeGroupSnapshot（KEP-3476）转 Stable**，支持多卷一致性快照；**OCI artifact/image 卷源（KEP-4639）GA**，模型、静态资源可作为 OCI 制品挂载；**可变 CSINode allocatable（KEP-4876）** 可运行时更新节点存储容量声明。来源：[Kubernetes v1.36 发布说明](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
-- **v1.33 起 `gitRepo` 卷插件默认禁用**（需手动开启 `GitRepoVolumeDriver` 门控），v1.36 已**永久移除（KEP-5040）**，存量清单必须迁移。来源：[Kubernetes v1.36 发布说明](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
+- **v1.37 存储相关**：主线发布节点（2026-08-26），存储运行时、快照与迁移能力以官方发布说明为准，升级前先核对兼容性。来源：[Kubernetes v1.37 发布说明](https://github.com/kubernetes/website/blob/main/content/en/blog/_posts/2026/kubernetes-v1-37-release/index.md)
+- **v1.36（Haru，2026-04-22）**：存储相关能力随主线发布，升级前需核对存储插件与 CSI 驱动对新版本的兼容性。来源：[Kubernetes v1.36 发布说明](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
+- **v1.33 起 `gitRepo` 卷插件默认禁用**（需手动开启 `GitRepoVolumeDriver` 门控），存量清单必须迁移。来源：[Kubernetes v1.36 发布说明](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
 - **SELinux 卷标签变更**：未来版本（预计自 **v1.37 起默认启用 `SELinuxMount` 特性门控**）将改变卷的 SELinux 标签行为，**v1.36 是审计集群并修复或选择退出的合适版本**。来源：[K8s SELinux 卷标签变更说明](https://v1-36.docs.kubernetes.io/zh-cn/blog/page/4/)
 - **备份/迁移工具 Velero 最新 1.18.x（1.18.4，2026-10-12）**，支持 CSI 快照、PV 备份/恢复与跨集群迁移。来源：[Velero 变更日志](https://images.minimus.io/images/velero/changelog/latest/versions/1.17.2/digest-history)
 
@@ -56,7 +56,7 @@ Kubernetes 存储的设计目标是：**把底层存储（本地盘、云盘、N
 - `RWO`（ReadWriteOnce）：可被单个节点以读写方式挂载，最常用。
 - `ROX`（ReadOnlyMany）：多节点只读。
 - `RWX`（ReadWriteMany）：多节点读写，依赖底层存储（如 NFS、CephFS）支持。
-- `RWOP`（ReadWriteOncePod，v1.27+）：仅允许单个 Pod 挂载，比 RWO 更严格。
+- `RWOP`（ReadWriteOncePod）：仅允许单个 Pod 挂载，比 RWO 更严格。
 
 **卷类型**：除 PVC 外，`emptyDir`（临时缓存）、`hostPath`（节点本地目录，慎用）、`configMap`/`secret`、`nfs`、`csi` 等，`csi` 是现代动态供给的统一入口。
 
@@ -79,9 +79,9 @@ Kubernetes 存储的设计目标是：**把底层存储（本地盘、云盘、N
 
 **6. 卷扩容**：PVC 支持原地扩容（改 `spec.resources.requests.storage`），但要求 StorageClass `allowVolumeExpansion: true` 且底层存储支持；扩容只对已绑定 PVC 生效。
 
-**7. 数据保护**：`VolumeSnapshot`/`VolumeSnapshotClass` 负责快照，**VolumeAttributesClass**（v1.34）切换性能等级，**VolumeGroupSnapshot**（v1.36）支持多卷一致性快照。
+**7. 数据保护**：`VolumeSnapshot`/`VolumeSnapshotClass` 负责快照，按存储后端与业务需求配置快照策略与保留周期。
 
-**8. StatefulSet 与存储**：StatefulSet 通过 `volumeClaimTemplates` 为每个副本创建独立、命名稳定的 PVC（如 `data-mysql-0`）；v1.32 起 **StatefulSet PVC 自动清理（KEP-1847）** 已 Stable。
+**8. StatefulSet 与存储**：StatefulSet 通过 `volumeClaimTemplates` 为每个副本创建独立、命名稳定的 PVC（如 `data-mysql-0`）。
 
 ## 四、实践步骤（含代码/命令示例）
 
@@ -239,19 +239,19 @@ velero restore create demo-restore --from-backup demo-backup
 - **`RWX` 期望落空**：底层存储不支持多节点写时，PVC 无法绑定或挂载失败，须先确认后端能力。
 - **`hostPath` 与 `local` 的风险**：`hostPath` 不随节点漂移、有安全与一致性问题；`local` 卷需手动供给且无法跨节点，仅适合单副本或有状态专用节点。
 - **删除 PVC 后数据丢失**：`Delete` 回收策略下，PVC 删除即删底层卷，**先备份、再删**。
-- **gitRepo 卷**：v1.33 起默认禁用、v1.36 已永久移除，存量清单需迁移到 ConfigMap、Init 容器拉取或 CSI。
+- **gitRepo 卷**：v1.33 起默认禁用，存量清单需迁移到 ConfigMap、Init 容器拉取或 CSI。
 
 ## 六、核心要点速查
 
 1. PV 是集群级存储资源，PVC 是用户存储请求，二者通过绑定一一对应；Pod 通过 Volume 引用 PVC。
 2. **动态供给**是生产主流：PVC + StorageClass → external-provisioner 调用 CSI 驱动 → 自动创建 PV 并绑定。
 3. StorageClass 四要素：`provisioner`、`parameters`、`reclaimPolicy`、`volumeBindingMode`；`Retain` 保数据，`WaitForFirstConsumer` 保调度灵活性。
-4. 访问模式决定挂载语义：`RWO`/`ROX`/`RWX`/`RWOP`，需与后端存储能力匹配。
+4. 访问模式决定挂载语义：`RWO`/`ROX`/`RWX`，需与后端存储能力匹配。
 5. **卷扩容**需 StorageClass `allowVolumeExpansion: true`，且要手动扩展文件系统才生效。
-6. **快照**：`VolumeSnapshot`/`VolumeSnapshotClass`，v1.36 起 `VolumeGroupSnapshot` 支持多卷一致性快照。
+6. **快照**：`VolumeSnapshot`/`VolumeSnapshotClass`，按存储后端配置快照与保留策略。
 7. StatefulSet 用 `volumeClaimTemplates` 为每个副本提供独立 PVC，是有状态应用标准做法。
 8. **数据保护**：Velero（含 CSI 快照）做备份迁移，etcd 快照保控制面，GitOps 保配置。
-9. 存储版本迁移随 v1.37 `storagemigration.k8s.io/v1` 转 Stable，升级涉存储运行时变化时优先评估。
+9. 升级涉及存储运行时变化时优先评估，先在测试集群验证快照、迁移与回滚路径。
 10. 排查口诀：**先看 PVC/PV 状态（`get`/`describe`），再看事件，最后核对 StorageClass 与驱动参数**。
 
 ## 七、学习资源

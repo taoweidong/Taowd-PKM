@@ -21,7 +21,7 @@ source: 网络资料整理
 
 ## 一、最新动态（截至 2026-11）
 
-- **Vue Router 已由 4 进入 5**：调研文件记载 **Vue Router 5.0.0 于 2026-01-29 发布**，最新 **5.0.4** 约 2026-03-19；主题总览文档记载 npm `latest` 为 **5.5.1**。**Router 5 是过渡版本**，把 `unplugin-vue-router` 的**基于文件的路由**能力合并进核心包。版本细节以官方仓库为准。
+- **Vue Router 已由 4 进入 5**：调研文件记载 **Vue Router 5.0.0 于 2026-01-29 发布**，最新 **5.0.4** 约 2026-03-19。**Router 5 是过渡版本**，把 `unplugin-vue-router` 的**基于文件的路由**能力合并进核心包。版本细节以官方仓库为准。
 - **对纯 Router 4 用户无破坏性变更**：只要项目**未使用 `unplugin-vue-router`**，`pnpm update vue-router@5` 即可升级，原有写法继续可用。
 - **Router 5 新增入口 / 导出**：
   - `vue-router/vite`：Vite 插件，替代原 `unplugin-vue-router/vite`；
@@ -30,7 +30,7 @@ source: 网络资料整理
   - `vue-router/experimental`：实验特性，含 **data loaders**（以及 `pinia-colada` loader）；
   - `vue-router/volar/sfc-typed-router`、`vue-router/volar/sfc-route-blocks`：Volar 插件，提供 SFC 类型化路由与路由块支持。
 - **实验特性**：查询参数默认可选（`experimental: Query params are optional by default`）、data loaders、路由 JSON schema、`definePage({ name })`。
-- **导航守卫写法调整**：`next()` 回调自 **Router 5.0.3 起标记弃用**，官方建议改为**从守卫函数返回值**（返回 `false`、路径字符串，或抛出错误）。
+- **导航守卫写法调整**：`next()` 回调已标记弃用，官方建议改为**从守卫函数返回值**（返回 `false`、路径字符串，或抛出错误）。
 - **面向 Router 6**：**Vue Router 6 将是 ESM-only 并移除已弃用 API**，v5 正是过渡准备期；同时 **iife 构建不再内置 `@vue/devtools-api`**（该包升级到 v8，已无 IIFE 构建），依赖 IIFE 产物的项目需留意。
 - 来源：[Vue Router 官方迁移指南 v4 → v5](https://router.vuejs.org/guide/migration/v4-to-v5.html)、[vuejs/router Releases](https://github.com/vuejs/router/releases)。
 
@@ -58,7 +58,7 @@ source: 网络资料整理
 4. 组件内 `beforeRouteUpdate`（复用组件、参数变化时）/ `beforeRouteEnter`（首次进入时）
 5. 全局 `afterEach`（无返回值，负责收尾）
 
-Router 5.0.3 起 `next()` 弃用，推荐用**返回值**控制流程：返回 `false` 中止、返回路径字符串重定向、抛错终止，`afterEach` 不受此约束。
+Router 5 已弃用 `next()`，推荐用**返回值**控制流程：返回 `false` 中止、返回路径字符串重定向、抛错终止，`afterEach` 不受此约束。
 
 **3. 导航解析与重定向。** 导航是**异步**过程：`push` 会先经过守卫链，全部放行后才真正更新地址栏与组件；过程中可用 `router.beforeEach` 做登录校验，用 `redirect` / 返回路径做重定向。`router.resolve()` 可在不触发导航的情况下做路径解析。
 
@@ -222,18 +222,18 @@ npm install -D vue-router/volar/sfc-typed-router
 | --- | --- | --- |
 | 刷新页面 404 | 使用 `createWebHistory` 但服务端未配置 SPA 回退 | 配置 Nginx `try_files $uri $uri/ /index.html`，或改用 `createWebHashHistory` |
 | 数据更新了视图不刷新 | 组件内直接改 `route.params`（路由对象只读） | 用 `watch(() => route.params.id, ...)` 监听后重新请求数据 |
-| 守卫里 `next()` 失效/告警 | Router 5.0.3 起 `next()` 已弃用 | 改为从守卫函数返回 `true` / `false` / 路径 |
+| 守卫里 `next()` 失效/告警 | Router 5 已弃用 `next()` | 改为从守卫函数返回 `true` / `false` / 路径 |
 | 动态路由参数丢失 | 用字符串路径跳转，参数需自行拼接 | 改用 `{ name: 'user', params: { id } }` |
 | `useRoute()` 拿到旧值 | 未等导航完成就读取新路由 | 在 `afterEach` 或 `watch` 中处理，或 `await router.isReady()` 后再取 |
 | 组件被复用、`onMounted` 不触发 | 同一路由记录只切换参数（`beforeRouteUpdate` 场景） | 监听 `route.params` 变化重新加载数据 |
 
 ## 六、核心要点速查
 
-1. **版本口径**：Router 4 仍是大量存量项目的主干；截至 2026-11 官方最新为 **Router 5**（5.0.0 于 2026-01-29，调研文件记载 5.0.4；总览文档 npm `latest` 为 5.5.1），Router 5 为过渡版，**Router 6 将 ESM-only 并移除弃用 API**。
+1. **版本口径**：Router 4 仍是大量存量项目的主干；截至 2026-11 官方最新为 **Router 5**（5.0.0 于 2026-01-29，调研文件记载 5.0.4），Router 5 为过渡版，**Router 6 将 ESM-only 并移除弃用 API**。
 2. **对纯 Router 4 用户无破坏性变更**，`pnpm update vue-router@5` 即可。
 3. **核心 API**：`createRouter` / `createWebHistory` / `createWebHashHistory`，组件 `<RouterLink>` / `<RouterView>`，组合式 `useRouter` / `useRoute`。
 4. **守卫三级体系**：全局 `beforeEach` / `afterEach`、路由内 `beforeEnter`、组件内 `beforeRouteLeave` / `beforeRouteUpdate` / `beforeRouteEnter`。
-5. **守卫写法**：`next()` 自 **5.0.3 起弃用**，改用**返回值**（`false` / 路径 / 抛错）。
+5. **守卫写法**：`next()` 已被弃用，改用**返回值**（`false` / 路径 / 抛错）。
 6. **Router 5 新入口**：`vue-router/vite`、`vue-router/unplugin`、`vue-router/auto-routes`、`vue-router/experimental`、两个 Volar 插件。
 7. **实验特性**：查询参数默认可选、data loaders、路由 JSON schema、`definePage({ name })`。
 8. **滚动恢复**靠 `scrollBehavior`；**首屏优化**靠路由懒加载（动态 `import`）。

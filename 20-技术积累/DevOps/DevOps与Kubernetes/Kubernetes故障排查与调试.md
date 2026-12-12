@@ -166,7 +166,7 @@ kubectl top nodes
 kubectl top pods -A --sort-by=memory
 kubectl describe node <node> | sed -n '/Conditions/,$p'
 
-# 节点级日志：v1.36 起支持 NodeLogQuery（需开 enableSystemLogQuery）
+# 节点级日志：通过 kubelet 代理接口查询节点系统日志
 kubectl get --raw "/api/v1/nodes/<node>/proxy/logs/kubelet"
 
 # 控制平面调试端点：z-pages（v1.35 起结构化输出，可脚本化消费）
@@ -222,7 +222,7 @@ kubectl get prometheus -n monitoring        # kube-prometheus-stack 部署时
 6. 网络排障优先用集群内部 `kubectl exec` + `curl/nslookup`，绕开外部因素直接验证 Service 与 DNS。
 7. `requests` 决定调度、`limits` 决定上限；`limits` 小于 `requests` 会造成资源超卖，是常见隐患。
 8. **Secret 仅 Base64 编码、非加密**，生产必须配合 Vault/KMS 等外部密钥系统与 RBAC 最小权限。
-9. 节点级日志用 v1.36 的 **NodeLogQuery**，控制平面调试用 **z-pages**（v1.35 起结构化、可机器解析）。
+9. 节点级日志可通过 kubelet 代理接口查询，控制平面调试用 **z-pages**（v1.35 起结构化、可机器解析）。
 10. v1.37 提供 **Pod 级 checkpoint/restore（Beta）**，适合有状态负载的快速恢复与调试。
 11. 弃用项需提前迁移：kube-proxy ipvs、Endpoints v1、cgroup v1、Git-Repo 卷、Ingress-NGINX（→ Gateway API）、Helm 3。
 12. 升级前核对版本偏斜与 EOL：活跃分支 1.37/1.36/1.35，1.34 已 EOL。

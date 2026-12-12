@@ -146,7 +146,7 @@ const filtered = computed(() =>
 
 **4. 在 Nuxt 4.6 中开启 Vapor（interop 模式）。**
 
-```yaml
+```typescript
 // nuxt.config.ts（示意：Nuxt 4.6 以 interop 模式支持 Vapor）
 export default defineNuxtConfig({
   compatibilityDate: '2026-11-19',
@@ -220,7 +220,7 @@ const count = ref(0)
 **构建与性能**
 
 - [Vite 官方博客 · Vite 8：由 Rolldown 驱动](https://cn.vite.dev/blog/announcing-vite8)
-- [Vue 3 性能优化（编译与渲染优化要点）](https://developer.aliyun.com/article/1686132)
+- [Vue 官方中文文档 · 性能优化（编译与渲染优化要点）](https://cn.vuejs.org/guide/best-practices/performance.html)
 
 ## 八、关联笔记
 

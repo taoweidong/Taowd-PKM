@@ -86,7 +86,7 @@ import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig({
-  // Vue SFC 支持（@vitejs/plugin-vue 6.x 兼容 Vite 5/6/7/8）
+  // Vue SFC 支持（@vitejs/plugin-vue）
   plugins: [vue()],
 
   resolve: {
@@ -168,7 +168,7 @@ const base = import.meta.env.VITE_API_BASE // 类型可用 ImportMetaEnv 扩展
 7. **体积代价**：Vite 8 比 Vite 7 大约 **15 MB**（Lightning CSS ~10 MB + Rolldown ~5 MB）。
 8. **迁移路径**：大项目先上 `rolldown-vite`（Vite 7）验证，再升级 Vite 8。
 9. **配套要求**：Vitest 5 要求 **Vite ≥ 6.4.0、Node ≥ 22.12.0**。
-10. **插件目录**：[registry.vite.dev](https://registry.vite.dev)；Vue 官方插件为 `@vitejs/plugin-vue`（6.x 兼容 Vite 5/6/7/8）。
+10. **插件目录**：[registry.vite.dev](https://registry.vite.dev)；Vue 官方插件为 `@vitejs/plugin-vue`。
 
 ## 七、学习资源
 

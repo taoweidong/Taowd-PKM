@@ -18,7 +18,7 @@ source:
 # Kubernetes安全（RBAC-网络策略）
 
 > [!摘要] 摘要
-> 本文聚焦 Kubernetes 安全体系中最常落地的两块：**基于 RBAC 的访问控制**与**基于 NetworkPolicy 的网络隔离**。从概念模型与授权/网络机制讲起，给出可直接运行的 `Role`/`RoleBinding`/`ClusterRole`/`ClusterRoleBinding` 与 `NetworkPolicy` 清单示例，并梳理截至 2026-11 的权威版本动态（kubelet 细粒度授权、rootless、manifest 式准入控制等）、最佳实践与常见坑。它是 [[DevOps与Kubernetes-从入门到精通]] 中「安全」分支的落地展开，适合运维、SRE 与后端工程师在生产集群中直接参照实施。
+> 本文聚焦 Kubernetes 安全体系中最常落地的两块：**基于 RBAC 的访问控制**与**基于 NetworkPolicy 的网络隔离**。从概念模型与授权/网络机制讲起，给出可直接运行的 `Role`/`RoleBinding`/`ClusterRole`/`ClusterRoleBinding` 与 `NetworkPolicy` 清单示例，并梳理截至 2026-11 的权威版本动态（rootless、manifest 式准入控制等）、最佳实践与常见坑。它是 [[DevOps与Kubernetes-从入门到精通]] 中「安全」分支的落地展开，适合运维、SRE 与后端工程师在生产集群中直接参照实施。
 
 ## 一、最新动态（截至 2026-11）
 
@@ -27,8 +27,6 @@ source:
 - 与本知识点直接相关的安全与网络动态：
   - **v1.37 `KubeletInUserNamespace`（rootless 模式）转 Beta**：kubelet、CRI、CNI、kube-proxy 均可在非 root 用户命名空间中运行，显著缩小节点被攻破后的横向影响面。来源：[K8s v1.37: Rootless Beta](https://kubernetes.io/blog/2026/09/04/kubernetes-v1-37-rootless-beta/)
   - **v1.37 manifest-based admission control 转 Beta**：支持从磁盘清单加载 admission webhook 与 CEL 策略，便于把准入策略纳入 GitOps 声明式管理。来源：[K8s 1.37 Release](https://github.com/kubernetes/website/blob/main/content/en/blog/_posts/2026/kubernetes-v1-37-release/index.md)
-  - **v1.36（2026-04-22）kubelet 细粒度 API 授权（KEP-2862）GA**：可对 kubelet 的 `/run`、`/exec`、`/attach` 等子资源做更精细授权，取代过去粗粒度的节点级权限，是 RBAC 授权粒度的关键升级。来源：[K8s v1.36 Release](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
-  - **v1.36 用户命名空间（KEP-127）GA**，配合 Pod Security Standards 强化容器隔离；**ConstrainedImpersonation 转 Beta**，限制通过 `impersonate` 提权式伪装，收紧 RBAC 身份冒充路径。来源：[K8s v1.36 Release](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
   - **v1.35 起 kube-proxy ipvs 模式被弃用**，网络数据面向 iptables/nftables 收敛，升级前需评估迁移影响。来源：[K8s v1.35 Sneak Peek](https://kubernetes.io/blog/2025/11/26/kubernetes-v1-35-sneak-peek/)
   - **v1.33 已移除 `ValidatingAdmissionPolicy v1alpha1`**，声明验证策略须使用稳定版 `v1`。来源：[Volcengine K8s v1.34 版本说明](https://docs.volcengine.com/docs/vke/vke-for-kubernetes-v1-34?lang=zh)
 
@@ -194,7 +192,7 @@ kubectl run test-client --rm -it --image=busybox:1.36 -- nc -zv web-demo 80
 6. **默认拒绝要放行 DNS**：空 `podSelector` + `policyTypes: [Ingress, Egress]` 是最稳妥的基线，egress 别忘了 53 端口。
 7. **Secret 仅 Base64 编码，非加密**：生产必须开静态加密并配合 KMS/Vault。
 8. **权限排查三件套**：`kubectl auth can-i`、`kubectl get rolebinding -A`、`kubectl auth reconcile`。
-9. **v1.36 起 kubelet 细粒度授权 GA**（KEP-2862）、用户命名空间 GA，RBAC 与容器隔离能力同步增强。
+9. **v1.37 rootless 与准入控制增强**：`KubeletInUserNamespace`（rootless）与 manifest-based admission control 均转 Beta，RBAC 与容器隔离能力同步增强。
 10. **v1.37 安全要点**：`KubeletInUserNamespace`（rootless）Beta、manifest-based admission control Beta，均可作为 2026-11 后的安全基线升级项。
 11. **升级前置项**：kube-proxy ipvs 弃用、`ValidatingAdmissionPolicy v1alpha1` 已移除、Ingress-NGINX 退役，迁移需提前规划。
 
@@ -203,7 +201,7 @@ kubectl run test-client --rm -it --image=busybox:1.36 -- nc -zv web-demo 80
 1. [Kubernetes 官方文档：基于角色的访问控制（RBAC）](https://kubernetes.io/zh-cn/docs/reference/access-authn-authz/rbac/)
 2. [Kubernetes 官方文档：Network Policies](https://kubernetes.io/zh-cn/docs/concepts/services-networking/network-policies/)
 3. [Kubernetes 官方：版本与补丁发布说明](https://kubernetes.io/releases/patch-releases/)
-4. [K8s v1.36 发布说明（kubelet 细粒度授权、用户命名空间等）](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
+4. [K8s v1.36 发布说明](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
 5. [K8s v1.37：Rootless Beta（KubeletInUserNamespace）](https://kubernetes.io/blog/2026/09/04/kubernetes-v1-37-rootless-beta/)
 6. [Kubernetes v1.37 发布（Garhwal）](https://github.com/kubernetes/website/blob/main/content/en/blog/_posts/2026/kubernetes-v1-37-release/index.md)
 7. [K8s v1.35 Sneak Peek（kube-proxy ipvs 弃用、cgroup v1 弃用）](https://kubernetes.io/blog/2025/11/26/kubernetes-v1-35-sneak-peek/)

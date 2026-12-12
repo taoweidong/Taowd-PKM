@@ -87,7 +87,7 @@ strategy:
 
 金丝雀同样是模式而非内建能力，主流实现分三层：
 
-- **入口层权重**：Gateway API 的 `HTTPRoute` 用 `match` 把流量按权重分配到新旧两组后端（`weight` 字段，Kubernetes 1.30+ 支持按权重负载均衡），标准化且跨厂商一致。
+- **入口层权重**：Gateway API 的 `HTTPRoute` 用 `match` 把流量按权重分配到新旧两组后端（`weight` 字段），标准化且跨厂商一致。
 - **服务网格**：Istio 等通过 `VirtualService` 的 `weight` 或基于请求头/用户维度的 `match` 做更精细的分流，可按「内部用户先试用」等真实特征切流。
 - **渐进发布控制器**：Argo Rollouts、Flagger 等 CRD 控制器，把「按权重放量 → 观察指标 → 自动晋升或回滚」编排成一条流水线，可与 Prometheus 指标联动做自动决策。
 

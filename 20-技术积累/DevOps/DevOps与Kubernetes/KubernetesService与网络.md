@@ -31,11 +31,11 @@ Service 是 Kubernetes 给一组 Pod 提供**稳定访问入口**与**四层负�
 - **Kubernetes v1.37（Garhwal）**：2026-08-26 发布，是当前最新稳定版，官方文档默认版本即为 v1.37，当前补丁为 1.37.2。项目维护 **1.37 / 1.36 / 1.35** 三个次版本分支，**1.34 已于 2026-10-27 EOL**。来源：[Kubernetes Patch Releases](https://kubernetes.io/releases/patch-releases/)
 - **Endpoints API v1 已废弃**：v1.33 起 `Endpoints` 资源的 v1 版本进入弃用，官方改用 **EndpointSlice** 承载服务端点。存量清单与监控、运维脚本需迁移到 EndpointSlice。来源：[Volcengine K8s v1.34 版本说明](https://docs.volcengine.com/docs/vke/vke-for-kubernetes-v1-34?lang=zh)
 - **Ingress-NGINX 已于 2026-03 归档退役**：官方网络入口方向全面转向 **Gateway API**，核心资源 GatewayClass / Gateway / HTTPRoute / GRPCRoute / TLSRoute / ReferenceGrant **已 GA**，TCPRoute / UDPRoute 仍为实验性。官方提供 **Ingress2Gateway 1.0** 迁移工具。来源：[K8s Blog: Ingress2Gateway 1.0](https://kubernetes.io/blog/2026/03/20/announcing-ingress2gateway-1-0/)
-- **kube-proxy ipvs 模式在 v1.35 被弃用（deprecation）**：选型与迁移需关注 iptables / nftables 的替代方案（kube-proxy nftables 后端自 v1.33 起已 Stable）。来源：[K8s v1.35 Sneak Peek](https://kubernetes.io/blog/2025/11/26/kubernetes-v1-35-sneak-peek/)
-- **v1.37 弃用/移除相关网络项**：`kube-dns` 弃用（转向 CoreDNS 等 DNS 方案）、Service `.spec.externalIPs` 弃用（计划 v1.43 移除，关联 CVE-2020-8554）；v1.35 起 Service `trafficDistribution: PreferSameNode`（KEP-3015，拓扑感知就近路由）Stable。来源：[Kubernetes v1.37 发布](https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/) · [Kubernetes v1.36 发布](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
+- **kube-proxy ipvs 模式在 v1.35 被弃用（deprecation）**：选型与迁移需关注 iptables / nftables 的替代方案。来源：[K8s v1.35 Sneak Peek](https://kubernetes.io/blog/2025/11/26/kubernetes-v1-35-sneak-peek/)
+- **v1.37 网络治理基线**：当前主线 v1.37（2026-08-26），网络层演进以「EndpointSlice 承接端点、Gateway API 承接入口、kube-proxy 收敛到 iptables/nftables」为主线，新建与升级集群均应按这三条方向规划。来源：[Kubernetes v1.37 发布](https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/)
 
 > [!warning] 迁移提醒
-> 以上弃用/退役项不是「将来再说」：Ingress-NGINX 已归档，Endpoints v1、externalIPs、ipvs 均有明确移除时间点，升级前应先完成迁移，避免升级后被动回滚。
+> 以上弃用/退役项不是「将来再说」：Ingress-NGINX 已归档，Endpoints v1、ipvs 均有明确弃用/移除安排，升级前应先完成迁移，避免升级后被动回滚。
 
 ## 二、基础概念
 
@@ -64,7 +64,7 @@ Service 是 Kubernetes 给一组 Pod 提供**稳定访问入口**与**四层负�
 
 - **iptables**：通过规则链做 DNAT，规则数量随 Service/端点增多而线性膨胀，规模大时规则匹配变慢。
 - **ipvs**：基于内核 IPVS 的哈希表，大规模下转发性能与规则查找效率更优，但**已在 v1.35 被弃用**。
-- **nftables**：新一代内核规则引擎，v1.33 起提供 Stable 后端，是 ipvs 退役后的主流替代方向。
+- **nftables**：新一代内核规则引擎，是 ipvs 退役后的主流替代方向。
 
 **3. 四层与七层边界**：Service + kube-proxy 只做四层（TCP/UDP）负载均衡；需要基于路径、Host、Header 的七层路由，则交由 Ingress 或 Gateway API 处理。
 
@@ -291,7 +291,7 @@ spec:
 5. DNS 由 CoreDNS 提供，集群内 Service 名按 `svc.ns.svc.cluster.local` 解析。
 6. NetworkPolicy 做东西向 L3/L4 隔离，与 Service 互补，需 CNI 支持，生产应默认拒绝、最小放行。
 7. 南北向七层入口从 Ingress 转向 **Gateway API**，核心资源已 GA，Ingress-NGINX 已于 2026-03 退役。
-8. 当前版本基线 v1.37（2026-08-26），维护 1.37/1.36/1.35；升级前先处理 Endpoints v1、externalIPs、ipvs 等弃用项。
+8. 当前版本基线 v1.37（2026-08-26），维护 1.37/1.36/1.35；升级前先处理 Endpoints v1、ipvs 等弃用项。
 
 ## 七、学习资源
 

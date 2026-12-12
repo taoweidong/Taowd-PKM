@@ -74,7 +74,7 @@ source:
 import com.mycorp.pipeline.somelib.UsefulClass
 ```
 
-**运行期动态加载（`library` 步骤）**：自 `Pipeline: Shared Groovy Libraries` 插件 **2.7** 起提供，可在构建任意时刻加载。因为脚本已编译完成，此时**不能 import 或静态引用**库中的类，只能通过全限定名动态访问。
+**运行期动态加载（`library` 步骤）**：由 `Pipeline: Shared Groovy Libraries` 插件提供，可在构建任意时刻加载。因为脚本已编译完成，此时**不能 import 或静态引用**库中的类，只能通过全限定名动态访问。
 
 ```groovy
 // 仅使用 vars 中的全局变量，语法简单
@@ -140,7 +140,7 @@ def request = libraryResource 'com/mycorp/pipeline/somelib/request.json'
 
 ### 3.6 库内定义声明式流水线
 
-自 **Declarative 1.2（2017 年 9 月）**起，可在共享库中定义完整的声明式流水线，但**只能在 `vars/*.groovy` 的 `call` 方法中**，且**单次构建只能执行一条流水线**，尝试执行第二条会导致构建失败。
+随着声明式流水线（Declarative）对共享库的支持，可在共享库中定义完整的声明式流水线，但**只能在 `vars/*.groovy` 的 `call` 方法中**，且**单次构建只能执行一条流水线**，尝试执行第二条会导致构建失败。
 
 ## 四、实践步骤
 

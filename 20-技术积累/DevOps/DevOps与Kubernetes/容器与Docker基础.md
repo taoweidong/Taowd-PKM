@@ -187,7 +187,7 @@ docker network connect app-net web
 3. 镜像分层决定构建缓存，Dockerfile 指令顺序直接影响构建速度。
 4. 容器可写层随删除消失，持久化必须使用 Volume。
 5. 生产镜像用固定 tag 或 digest，基础镜像选最小化版本，非 root 运行。
-6. K8s 自 v1.24 移除 dockershim，集群运行时是 containerd 等 CRI 实现，`docker` 主要是本地开发工具。
+6. K8s 已移除 dockershim，集群运行时是 containerd 等 CRI 实现，`docker` 主要是本地开发工具。
 7. K8s v1.35 起要求 cgroup v2，cgroup v1 已退出支持。
 8. Docker Engine 最新 29.9.2（2026-10-20），内嵌 containerd v2.4.2、BuildKit v0.32.2。
 9. 排障顺序：看状态 → 看日志 → 看事件 → 查资源与网络。

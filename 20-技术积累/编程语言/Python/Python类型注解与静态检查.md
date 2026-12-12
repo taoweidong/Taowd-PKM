@@ -81,7 +81,7 @@ def hello(g: Greeter) -> str:  # 任何实现 greet 的对象都满足
 
 ### 3.3 类型收窄：TypeGuard 与 TypeIs
 
-- **PEP 672** 的 `TypeGuard`：返回 `TypeGuard[T]` 后，**仅 `if` 分支**内类型被收窄。
+- **`TypeGuard`**（调研未标注对应 PEP）：返回 `TypeGuard[T]` 后，**仅 `if` 分支**内类型被收窄。
 - **PEP 742：`TypeIs`（Python 3.13）**：与 `TypeGuard` 类似，但**可在 `if` 与 `else` 两个分支同时收窄**，返回类型为 `bool`，输入/输出类型需兼容。
 
 ```python

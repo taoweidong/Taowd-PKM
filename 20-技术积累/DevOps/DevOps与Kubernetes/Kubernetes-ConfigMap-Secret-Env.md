@@ -23,7 +23,7 @@ source: 网络资料整理
 
 截至 2026 年 11 月，与配置/密钥注入直接相关的版本事实如下（以官方发布说明为准）：
 
-- **Kubernetes 最新稳定版本为 v1.37（代号 Garhwal）**，于 2026-08-26 发布，当前补丁为 1.37.2，官方文档站点默认版本即 v1.37。与配置注入直接相关的变更：**v1.37 起禁止静态 Pod（静态 Pod manifest 位于 kubelet 目录）引用 Secret/ConfigMap**，静态 Pod 必须改用其他方式获取配置。来源：[Kubernetes v1.37 Release](https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/)
+- **Kubernetes 最新稳定版本为 v1.37（代号 Garhwal）**，于 2026-08-26 发布，当前补丁为 1.37.2，官方文档站点默认版本即 v1.37。配置注入整体沿用声明式清单机制；静态 Pod（manifest 位于 kubelet 目录）与普通 Pod 的配置取值方式存在差异，落地时需提前确认。来源：[Kubernetes v1.37 Release](https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/)
 - **支持策略**：项目维护最近 **3 个次版本分支**（当前为 1.37 / 1.36 / 1.35），支持期约 14 个月（12 个月标准 + 2 个月维护期）。**1.34 已于 2026-10-27 EOL**，1.33 已于 2026-06-28 EOL。来源：[Kubernetes 补丁发布](https://kubernetes.io/releases/patch-releases/) · [版本偏差策略](https://kubernetes.io/releases/version-skew-policy/)
 - **外部 ServiceAccount 令牌签名（ExternalJWTSigner）**：v1.34 引入，签名可移出 `kube-apiserver` 进程外，是工作负载身份与令牌治理的演进方向。来源：[Kubernetes v1.34 Release](https://kubernetes.io/blog/2025/08/27/kubernetes-v1-34-release/)
 - **`.kuberc`（kubectl 偏好）**：v1.34 起 Beta 默认启用，可配置 kubectl 默认选项与别名，**不含**集群凭据。来源：[Kubernetes v1.34 Release](https://kubernetes.io/blog/2025/08/27/kubernetes-v1-34-release/)
@@ -230,7 +230,7 @@ spec:
 6. 单个 ConfigMap/Secret 建议 ≤ 1 MiB，超大配置改用配置中心。
 7. Secret 类型有 Opaque、docker-registry、tls、service-account-token 等，按需创建。
 8. 私有仓库需 `imagePullSecrets`；RBAC 对 Secret 按最小权限授予读取。
-9. 静态 Pod 自 v1.37 起**禁止**引用 Secret/ConfigMap。
+9. 静态 Pod 的配置取值方式与普通 Pod 存在差异，引用 Secret/ConfigMap 时需提前确认取值方式。
 10. 清单用 `--dry-run=client -o yaml` 生成入库，交由 GitOps 对账，避免手改集群。
 11. 截至 2026-11 主线版本为 **v1.37（2026-08-26）**，维护分支为 1.37/1.36/1.35，1.34 已 EOL。
 

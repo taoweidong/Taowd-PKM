@@ -66,7 +66,7 @@ pipeline
 
 **7. `triggers`、`input`、`script`。** `triggers` 支持 `cron`、`pollSCM`、`upstream`；`input` 实现部署等人工审批门禁（可配 `submitter`）；`script` 在声明式中嵌入脚本式逻辑。
 
-**8. 构建生命周期与状态。** 一次构建经历 `QUEUED`（排队）→ `RUNNING`（执行）→ 结束态（`SUCCESS`、`FAILURE`、`ABORTED`、`UNSTABLE`、`NOT_BUILT`）。`currentBuild` 对象暴露 `state`/`result`/`result` 等属性，`post` 各条件块正是按结束态与变化情况（`changed`、`fixed`、`regression`）触发的，理解状态流转是写好 `post` 与告警的前提。
+**8. 构建生命周期与状态。** 一次构建经历 `QUEUED`（排队）→ `RUNNING`（执行）→ 结束态（`SUCCESS`、`FAILURE`、`ABORTED`、`UNSTABLE`、`NOT_BUILT`）。`currentBuild` 对象暴露 `state`/`result` 等属性，`post` 各条件块正是按结束态与变化情况（`changed`、`fixed`、`regression`）触发的，理解状态流转是写好 `post` 与告警的前提。
 
 ## 四、实践步骤（含代码/命令示例）
 

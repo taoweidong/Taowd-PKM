@@ -31,7 +31,7 @@ source:
 | **OpenTelemetry Collector** | v0.161.0 / v1.67.0（2026-09） | 统一采集并转发指标/日志/链路，可作为 Fluent Bit 之后的标准化出口 | [opentelemetry-collector v0.161.0](https://newreleases.io/project/github/open-telemetry/opentelemetry-collector/release/v0.161.0) |
 | **Prometheus** | 3.16.0（2026-11-04，最新）/ 3.13.5（LTS） | 日志与指标需联动时，注意区分最新线与 LTS 线 | [prometheus.io/download](https://prometheus.io/download/) |
 | **kube-prometheus-stack** | 88.6.0 | Prometheus Operator + Grafana + Alertmanager 一体化 Chart，可与 Loki 同仓部署 | [Artifact Hub](https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack/88.6.0) |
-| **Kubernetes 排障相关** | v1.36 NodeLogQuery（KEP-2258，GA，需开启 `enableSystemLogQuery`）；v1.37 Pod 级 checkpoint/restore（Beta） | 节点系统日志可直接查询，Pod 崩溃现场更易保留与恢复 | [K8s v1.36 Release](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/) · [K8s 1.37 Release](https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/) |
+| **Kubernetes 排障相关** | v1.37 Pod 级 checkpoint/restore（Beta） | Pod 崩溃现场更易保留与恢复 | [K8s 1.37 Release](https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/) |
 
 > [!note] 说明
 > 上表版本号与日期均来自 2026-11-19 检索的调研资料；Helm chart 归属、各组件后续版本变化较快，动手部署前请以官方仓库与发布说明为准。
@@ -46,7 +46,7 @@ source:
 2. **聚合与存储**：后端聚合层接收并存储（Loki 的 Distributor/Ingester，或 Elasticsearch 的倒排索引），负责标签、压缩与长期保存。
 3. **可视化与检索**：Grafana（配 Loki 数据源）或 Kibana（配 Elasticsearch）做查询、看板与告警。
 
-**容器日志来源**：应用应写 **stdout/stderr**，由容器运行时（containerd 等）按驱动落盘，kubelet 负责轮转，不要直接在容器内写本地文件。K8s 自 v1.24 移除 dockershim，集群中真正运行容器的是满足 CRI 的运行时，本地 `docker logs` 的思维要转换为「节点上运行时日志 + 采集 Agent」。
+**容器日志来源**：应用应写 **stdout/stderr**，由容器运行时（containerd 等）按驱动落盘，kubelet 负责轮转，不要直接在容器内写本地文件。K8s 已移除 dockershim，集群中真正运行容器的是满足 CRI 的运行时，本地 `docker logs` 的思维要转换为「节点上运行时日志 + 采集 Agent」。
 
 **核心组件**：
 
@@ -262,7 +262,7 @@ kubectl describe pod <pod>               # 看事件，含日志相关异常
 - Loki 的 Helm chart 自 **2026-03-16** 起在 `grafana-community/helm-charts` 维护，升级前核对仓库与版本，不要沿用旧的拉取地址。
 - 生产环境 Prometheus 建议使用 **LTS 线 3.13.x** 而非最新 3.16.0，与日志链路联调时注意版本对应关系。
 - Fluent Bit 5.x 的配置项与 1.x/2.x 有差异，从旧版本迁移时需按官方变更说明核对。
-- K8s 侧排障能力也在增强：v1.36 的 NodeLogQuery（需开 `enableSystemLogQuery`）可直接查节点系统日志，v1.37 的 Pod checkpoint/restore 有助于保留崩溃现场，可结合日志链路一起使用。
+- K8s 侧排障能力也在增强：v1.37 的 Pod checkpoint/restore 有助于保留崩溃现场，可结合日志链路一起使用。
 
 ## 六、核心要点速查
 
@@ -286,7 +286,7 @@ kubectl describe pod <pod>               # 看事件，含日志相关异常
 5. [Fluent Bit 官方文档：Tail 输入与多行解析](https://docs.fluentbit.io/manual/input/tail)
 6. [Elasticsearch 官方文档：日志与索引管理](https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html)
 7. [Kubernetes 官方文档：Logging Architecture（集群日志架构）](https://kubernetes.io/docs/concepts/cluster-administration/logging/)
-8. [Kubernetes v1.36 发布说明（NodeLogQuery）](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
+8. [Kubernetes v1.36 发布说明](https://kubernetes.io/blog/2026/04/22/kubernetes-v1-36-release/)
 9. [OpenTelemetry Collector v0.161.0](https://newreleases.io/project/github/open-telemetry/opentelemetry-collector/release/v0.161.0)
 10. [Artifact Hub：kube-prometheus-stack](https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack/88.6.0)
 

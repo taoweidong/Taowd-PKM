@@ -184,7 +184,7 @@ docker push registry.example.com/demo/app:1.0.0
 8. 运行阶段用 `USER` 降权，避免以 root 运行。
 9. 基础镜像优先 `alpine`/`slim`/`distroless`，最小化漏洞面。
 10. 供应链安全：Trivy 扫描 + cosign 签名 + 私有仓库（如 Harbor），与构建流程集成。
-11. 运行时基线：K8s 自 v1.24 移除 dockershim；**v1.35 起需 cgroup v2 与 containerd 2.0+**。
+11. 运行时基线：K8s 已移除 dockershim；**v1.35 起需 cgroup v2**。
 12. 常用命令：`docker buildx build`、`docker image inspect`、`trivy image`、`cosign sign`。
 
 ## 七、学习资源

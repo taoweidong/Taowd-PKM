@@ -26,7 +26,7 @@ source:
 - **Prometheus 最新稳定版本为 3.16.0（2026-11-04）**，同时维护 **LTS 线 3.13.x（3.13.5，2026-10-21）**：追求新特性用最新版，生产稳定优先用 LTS 线。来源：[Prometheus Download](https://prometheus.io/download/)
 - **Alertmanager 0.35.0（2026-11-09）**、**node_exporter 1.13.0（2026-11-19）**，均与 Prometheus 同属可观测性核心组件。来源：[Prometheus Download](https://prometheus.io/download/)
 - **kube-prometheus-stack 88.6.0**：集成 Prometheus Operator + Grafana + Alertmanager + 告警规则的一站式 Helm Chart，是当前 K8s 上落地 Prometheus 的主流方式；Prometheus Operator 0.30+ 提供 `PrometheusRules` 准入 Webhook。来源：[Artifact Hub: kube-prometheus-stack](https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack/88.6.0)
-- **Kubernetes v1.37（Garhwal，2026-08-26）**：原生直方图（KEP-5808）进入 Beta，以稀疏直方图更高精度刻画 apiserver/etcd 延迟分布，支撑 SLI/SLO 高保真；CRI 统计取代 cAdvisor（Beta），节点/容器指标采集链路正在演进，Prometheus 是消费这些指标的主力。来源：[Kubernetes v1.37 Release](https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/)
+- **Kubernetes v1.37（Garhwal，2026-08-26）**：作为最新稳定版，控制平面与工作负载能力持续增强，节点与容器的指标采集链路也随之演进，Prometheus 是消费这些指标、构建 SLI/SLO 的主力。来源：[Kubernetes v1.37 Release](https://kubernetes.io/blog/2026/08/26/kubernetes-v1-37-release/)
 - **OpenTelemetry Collector v0.161.0 / v1.67.0（2026-09）**：统一指标/日志/追踪的采集与转发，与 Prometheus 远程写入、日志后端（Loki 3.7.x）配合，推动「指标 + 日志 + 追踪」一体化。来源：[opentelemetry-collector v0.161.0](https://newreleases.io/project/github/open-telemetry/opentelemetry-collector/release/v0.161.0)
 
 > [!note] 说明
@@ -46,7 +46,7 @@ source:
 | Grafana | 可视化看板 | 管「看」 |
 | Prometheus Operator | 用 CRD 声明式管理 Prometheus | 管「K8s 上的部署与发现」 |
 
-常用 Exporter：`node_exporter`（节点）、`kube-state-metrics`（K8s 对象状态）、`cAdvisor`（容器，正被 CRI 统计取代）、`blackbox_exporter`（HTTP/TCP 探活）。
+常用 Exporter：`node_exporter`（节点）、`kube-state-metrics`（K8s 对象状态）、`cAdvisor`（容器指标）、`blackbox_exporter`（HTTP/TCP 探活）。
 
 **3. 拉取式（pull）采集**：与日志的推送式不同，Prometheus 主动按固定间隔去抓取目标的 `/metrics`。服务发现是关键能力：Operator 模式下通过 `ServiceMonitor` / `PodMonitor` 声明「抓谁、抓哪个路径、多久抓一次」，Prometheus 会从 API Server 读取 Service/Endpoint/Pod 的标签自动发现目标。
 
@@ -64,7 +64,7 @@ source:
 
 **5. 标签重写（Relabeling）**：在抓取前后对 target 与样本标签做增删改，例如把实例标签规范为 `instance=<pod>:<port>`、剔除高基数标签，是控制存储与查询成本的核心手段。
 
-**6. 原生直方图**：K8s v1.37 的原生直方图（KEP-5808）以稀疏直方图形式上报，能以更高精度刻画延迟分布，是 SLI/SLO 度量的演进方向。
+**6. 直方图类指标**：以稀疏直方图形式上报，能以更高精度刻画延迟分布，是 SLI/SLO 度量的演进方向。
 
 ## 四、实践步骤（含代码/命令示例）
 
@@ -162,7 +162,7 @@ kubectl get servicemonitor -n monitoring
 - **资源 requests/limits 必须设置**：容器指标（尤其 CPU/内存）依赖 cgroup 限制，不设 requests/limits 时指标无意义、也不参与调度，是入门最常见错误。
 - **控制标签基数**：不要把高基数值（Pod UID、随机 ID、请求 ID）放进标签，序列爆炸会耗尽存储与查询资源；用 Relabeling 剔除或降维。
 - **生产选 LTS 线**：追求稳定用 Prometheus 3.13.x LTS，而非盲目追最新 3.16.0；kube-prometheus-stack 的版本与 Prometheus 版本要匹配，升级前看 Chart 兼容性。
-- **关注采集链路变化**：K8s v1.37 起 CRI 统计取代 cAdvisor（Beta），存量看板中 `container_*` 系列指标的来源在变，升级前先验证指标可用性。
+- **关注采集链路变化**：随 Kubernetes 版本演进，节点/容器指标采集链路可能变化，存量看板中 `container_*` 系列指标的来源可能改变，升级前先验证指标可用性。
 - **告警分级与抑制**：用 `for` 窗口过滤瞬时抖动，用 Alertmanager 分组/静默避免告警风暴；核心服务设更高优先级。
 - **Prometheus 不鉴权**：默认 9090 无鉴权，**切勿公网裸暴露**；生产通过 Ingress/Gateway API 加鉴权、或仅在集群内访问，并配合 RBAC 限制查询与写入。
 - **单机有规模上限**：大量节点、长保留期场景请启用 remote_write 到 Thanos/Mimir，或做分片（sharding），不要指望单机长期存储。
@@ -179,7 +179,7 @@ kubectl get servicemonitor -n monitoring
 7. 长期存储走 **remote_write** 到 Thanos/Mimir/Cortex，单机 TSDB 仅适合小规模。
 8. 生产建议用 kube-prometheus-stack（88.6.0）一键部署 Prometheus Operator + Grafana + Alertmanager。
 9. 截至 2026-11：Prometheus 最新 3.16.0（2026-11-04）、LTS 3.13.5（2026-10-21）；Alertmanager 0.35.0、node_exporter 1.13.0。
-10. K8s v1.37 原生直方图（KEP-5808）Beta、CRI 统计取代 cAdvisor（Beta），指标采集链路持续演进。
+10. K8s v1.37（2026-08-26）发布，指标采集链路持续演进，升级前需核对节点/容器指标采集的兼容性。
 
 ## 七、学习资源
 

@@ -210,7 +210,7 @@ export default defineConfig({
 
 - [Core Web Vitals（web.dev）](https://web.dev/articles/vitals)
 - [MDN · Web 性能基础](https://mdn.org.cn/en-US/docs/Learn/Performance/Web_Performance_Basics)
-- [Vue 3 性能优化（编译与渲染优化要点）](https://developer.aliyun.com/article/1686132)
+- [Vue 官方中文文档 · 性能优化（编译与渲染优化要点）](https://cn.vuejs.org/guide/best-practices/performance.html)
 
 ## 八、关联笔记
 

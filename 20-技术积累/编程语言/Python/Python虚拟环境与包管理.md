@@ -147,7 +147,7 @@ uv run script.py   # 自动根据内联元数据建临时环境并运行（PEP 7
 - **用错解释器**：`python`、`python3`、`py -3.15` 指向不同解释器时，`python -m pip` 与 `pip` 可能装到不同环境。**统一用 `python -m pip`** 或 `uv` 的 `uv pip`，避免 PATH 歧义。
 - **Windows PowerShell 激活失败**：`Activate.ps1` 可能被执行策略拦截，报错时用 `Set-ExecutionPolicy -Scope Process Bypass` 临时放行，或直接把 `.venv\Scripts` 加入 `PATH`。
 - **`pip` 与 `uv` 混用**：先 `pip install` 再 `uv sync` 会因 `uv.lock` 与实际环境不一致而报错；**以 `uv sync` 为准，不要混装**。
-- **Poetry 2.3 行为变化**：`installer.re-resolve` 默认改为 `false` 后，安装不再自动重解析依赖；改了 `pyproject.toml` 记得先 `poetry lock` 再 `poetry install`。
+- **Poetry 2.3.0 行为变化**：`installer.re-resolve` 默认改为 `false` 后，安装不再自动重解析依赖；改了 `pyproject.toml` 记得先 `poetry lock` 再 `poetry install`。
 - **旧式 `.pth` 注入**：依赖 `.pth` 中 `import ` 行做启动注入的包，在 Python 3.15 下被静默弃用，需关注迁移到 `.start`。
 - **可编辑安装**：`pip install -e` 依赖 PEP 660，切换构建后端（如从 setuptools 换到 hatchling）时需确认后端支持。
 
